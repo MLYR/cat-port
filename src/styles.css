@@ -31,7 +31,8 @@ body[data-theme="day"] {
 }
 
 html,
-body {
+body,
+#root {
   min-height: 100%;
 }
 
@@ -45,6 +46,12 @@ body {
   font-family: "Cascadia Code", "IBM Plex Mono", Consolas, monospace;
   line-height: 1.5;
   transition: background 0.25s ease, color 0.25s ease;
+}
+
+button,
+input,
+select {
+  font: inherit;
 }
 
 .backdrop {
@@ -214,7 +221,6 @@ button {
   border: none;
   border-radius: 14px;
   padding: 14px 18px;
-  font: inherit;
   cursor: pointer;
   transition: transform 0.18s ease, opacity 0.18s ease, background 0.18s ease;
 }
@@ -276,7 +282,6 @@ button:disabled {
   background: rgba(3, 9, 15, 0.9);
   color: var(--text);
   padding: 10px 12px;
-  font: inherit;
 }
 
 .statusbar strong {
@@ -285,6 +290,10 @@ button:disabled {
 
 .status-text {
   color: var(--muted);
+}
+
+.status-inline {
+  margin-top: 14px;
 }
 
 .pager-bar {

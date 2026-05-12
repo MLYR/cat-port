@@ -2,60 +2,30 @@
   "name": "cat-port",
   "version": "1.0.0",
   "private": true,
-  "description": "Local process search web app",
+  "description": "Local process search desktop app built with React, Vite and Tauri",
   "author": "Codex",
   "productName": "猫港进程管家",
-  "main": "electron/main.js",
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "desktop": "electron .",
-    "build:win": "electron-builder --win dir --config.directories.output=release",
-    "dist:win": "npm run build:win && node scripts/build-iexpress.js && npm run postpack:win",
-    "postpack:win": "node scripts/postpack-win.js"
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "node scripts/run-tauri.cjs",
+    "tauri:dev": "node scripts/run-tauri.cjs dev",
+    "tauri:build": "node scripts/run-tauri.cjs build"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "@tauri-apps/api": "2.11.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "electron": "^37.2.0",
-    "electron-builder": "^26.0.12"
-  },
-  "build": {
-    "appId": "com.catport.desktop",
-    "productName": "猫港进程管家",
-    "afterPack": "scripts/after-pack-win.js",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "electron/**/*",
-      "public/**/*",
-      "server.js",
-      "package.json",
-      "node_modules/**/*",
-      "build/**/*"
-    ],
-    "win": {
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": false,
-      "artifactName": "${productName}-${version}-${arch}.${ext}",
-      "target": [
-        "dir"
-      ]
-    },
-    "nsis": {
-      "artifactName": "${productName}-安装包-${version}-${arch}.${ext}",
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "installerIcon": "build/installerIcon.ico",
-      "uninstallerIcon": "build/uninstallerIcon.ico",
-      "installerHeaderIcon": "build/installerHeaderIcon.ico",
-      "uninstallDisplayName": "猫港进程管家 ${version}"
-    },
-    "portable": {
-      "artifactName": "${productName}-绿色版-${version}-${arch}.${ext}"
-    }
+    "@tauri-apps/cli": "^2.11.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^6.0.1",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.12"
   }
 }

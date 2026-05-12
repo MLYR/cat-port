@@ -117,7 +117,19 @@ function createPortablePackage() {
     "set \"APPDIR=%TEMP%\\CatPortPortable-%RANDOM%%RANDOM%\"",
     "mkdir \"%APPDIR%\" >nul 2>nul",
     "\"%~dp0tools\\7za.exe\" x \"%~dp0payload.7z\" -o\"%APPDIR%\" -y >nul",
-    "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$appDir=$env:APPDIR; $exe=(Get-ChildItem -Path $appDir -Filter *.exe | Select-Object -First 1).FullName; $p=Start-Process -FilePath $exe -WorkingDirectory $appDir -PassThru; $p.WaitForExit(); Remove-Item -LiteralPath $appDir -Recurse -Force\"",
+    "set \"APP_EXE=\"",
+    "for %%I in (\"%APPDIR%\\*.exe\") do (",
+    "  set \"APP_EXE=%%~fI\"",
+    "  goto :portable_found",
+    ")",
+    ":portable_found",
+    "if not defined APP_EXE (",
+    "  echo portable exe not found",
+    "  pause",
+    "  exit /b 1",
+    ")",
+    "start /wait \"\" \"%APP_EXE%\"",
+    "rmdir /s /q \"%APPDIR%\"",
     "endlocal"
   ].join("\r\n");
 
@@ -129,7 +141,7 @@ function createPortablePackage() {
   const sedContent = buildSedFile({
     targetName: portableTarget,
     friendlyName: "CatPort Portable",
-    appLaunched: "cmd.exe /c run-portable.cmd",
+    appLaunched: "run-portable.cmd",
     sourceDir: portableDir,
     files: ["payload.7z", "run-portable.cmd", "tools\\7za.exe"]
   });
@@ -153,7 +165,17 @@ function createInstallerPackage() {
     "if exist \"%INSTALL_DIR%\" rmdir /s /q \"%INSTALL_DIR%\"",
     "mkdir \"%INSTALL_DIR%\" >nul 2>nul",
     "\"%~dp0tools\\7za.exe\" x \"%~dp0payload.7z\" -o\"%INSTALL_DIR%\" -y >nul",
-    "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$installDir=$env:INSTALL_DIR; $exe=(Get-ChildItem -Path $installDir -Filter *.exe | Select-Object -First 1).FullName; $shell=New-Object -ComObject WScript.Shell; $desktop=[Environment]::GetFolderPath('Desktop'); $programs=Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs'; $desktopLink=$shell.CreateShortcut((Join-Path $desktop '猫港进程管家.lnk')); $desktopLink.TargetPath=$exe; $desktopLink.WorkingDirectory=$installDir; $desktopLink.Save(); $menuLink=$shell.CreateShortcut((Join-Path $programs '猫港进程管家.lnk')); $menuLink.TargetPath=$exe; $menuLink.WorkingDirectory=$installDir; $menuLink.Save(); Start-Process -FilePath $exe -WorkingDirectory $installDir\"",
+    "set \"APP_EXE=\"",
+    "for %%I in (\"%INSTALL_DIR%\\*.exe\") do (",
+    "  set \"APP_EXE=%%~fI\"",
+    "  goto :install_found",
+    ")",
+    ":install_found",
+    "if not defined APP_EXE (",
+    "  echo installed exe not found",
+    "  exit /b 1",
+    ")",
+    "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$exe=$env:APP_EXE; $installDir=$env:INSTALL_DIR; $shell=New-Object -ComObject WScript.Shell; $desktop=[Environment]::GetFolderPath('Desktop'); $programs=Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs'; $desktopLink=$shell.CreateShortcut((Join-Path $desktop '猫港进程管家.lnk')); $desktopLink.TargetPath=$exe; $desktopLink.WorkingDirectory=$installDir; $desktopLink.Save(); $menuLink=$shell.CreateShortcut((Join-Path $programs '猫港进程管家.lnk')); $menuLink.TargetPath=$exe; $menuLink.WorkingDirectory=$installDir; $menuLink.Save(); Start-Process -FilePath $exe -WorkingDirectory $installDir\"",
     "endlocal"
   ].join("\r\n");
 
@@ -165,7 +187,7 @@ function createInstallerPackage() {
   const sedContent = buildSedFile({
     targetName: installerTarget,
     friendlyName: "CatPort Setup",
-    appLaunched: "cmd.exe /c install.cmd",
+    appLaunched: "install.cmd",
     sourceDir: installerDir,
     files: ["payload.7z", "install.cmd", "tools\\7za.exe"]
   });
