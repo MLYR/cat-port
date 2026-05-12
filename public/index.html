@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>猫港 · 系统进程搜索</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <main class="shell">
+      <div class="topbar">
+        <div id="themeHint" class="theme-hint">跟随当前时间</div>
+        <button id="themeToggleBtn" class="ghost theme-toggle" type="button">切换主题</button>
+      </div>
+
+      <section class="hero card">
+        <div class="hero-copy">
+          <p class="eyebrow">LOCAL PROCESS CONSOLE</p>
+          <h1>系统进程搜索</h1>
+          <p class="lede">
+            按进程名、PID、监听端口快速定位本机进程，支持安全确认后结束进程。
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-label">监听范围</span>
+            <strong>仅 127.0.0.1</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">端口匹配</span>
+            <strong>Listening only</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <form id="searchForm" class="filters">
+          <label>
+            <span>进程名</span>
+            <input id="nameInput" type="text" placeholder="例如: chrome" autocomplete="off" />
+          </label>
+          <label>
+            <span>PID</span>
+            <input id="pidInput" type="number" min="1" step="1" placeholder="例如: 1234" />
+          </label>
+          <label>
+            <span>端口</span>
+            <input id="portInput" type="number" min="1" step="1" placeholder="例如: 3000" />
+          </label>
+          <div class="actions">
+            <button class="primary" type="submit">搜索</button>
+            <button class="ghost" type="button" id="resetBtn">重置</button>
+          </div>
+        </form>
+
+        <div class="statusbar">
+          <div>
+            <span class="status-label">结果</span>
+            <strong id="resultCount">0</strong>
+          </div>
+          <div class="pager-config">
+            <label class="pager-label" for="pageSizeSelect">每页显示</label>
+            <select id="pageSizeSelect">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="all">全部</option>
+            </select>
+          </div>
+          <div id="statusText" class="status-text">准备就绪</div>
+        </div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-head">
+          <h2>匹配结果</h2>
+          <p>支持按名称、PID 和监听端口同时筛选，条件之间为 AND 关系。</p>
+        </div>
+
+        <div class="pager-bar">
+          <button id="prevPageBtn" class="ghost tiny" type="button">上一页</button>
+          <div id="pageInfo" class="page-info">第 1 / 1 页</div>
+          <button id="nextPageBtn" class="ghost tiny" type="button">下一页</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>进程</th>
+                <th>PID</th>
+                <th>监听端口</th>
+                <th>路径 / 命令行</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr class="empty-row">
+                <td colspan="5">先输入条件再搜索吧，别让电脑闲着 🤖</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="killModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-card">
+        <p class="modal-title">确认结束进程</p>
+        <p id="killModalText" class="modal-body"></p>
+        <div class="modal-actions">
+          <button id="cancelKillBtn" class="ghost" type="button">取消</button>
+          <button id="confirmKillBtn" class="danger" type="button">确定结束</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+{
+  "name": "cat-port",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local process search web app",
+  "author": "Codex",
+  "productName": "猫港进程管家",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "desktop": "electron .",
+    "build:win": "electron-builder --win dir --config.directories.output=release",
+    "dist:win": "npm run build:win && node scripts/build-iexpress.js && npm run postpack:win",
+    "postpack:win": "node scripts/postpack-win.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.catport.desktop",
+    "productName": "猫港进程管家",
+    "afterPack": "scripts/after-pack-win.js",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "public/**/*",
+      "server.js",
+      "package.json",
+      "node_modules/**/*",
+      "build/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "target": [
+        "dir"
+      ]
+    },
+    "nsis": {
+      "artifactName": "${productName}-安装包-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "build/installerIcon.ico",
+      "uninstallerIcon": "build/uninstallerIcon.ico",
+      "installerHeaderIcon": "build/installerHeaderIcon.ico",
+      "uninstallDisplayName": "猫港进程管家 ${version}"
+    },
+    "portable": {
+      "artifactName": "${productName}-绿色版-${version}-${arch}.${ext}"
+    }
+  }
+}
